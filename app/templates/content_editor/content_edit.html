@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/content_renderer.css') }}">
+<style>
+  .ce-back { font-size: 0.9rem; color: #6b7280; text-decoration: none; display: inline-block; margin-bottom: 1rem; }
+  .ce-back:hover { color: #111827; }
+  .ce-title { margin: 0 0 1.5rem; font-size: 1.3rem; }
+
+  .split { display: grid; grid-template-columns: minmax(300px, 1fr) 1fr; gap: 1.25rem; }
+  @media (max-width: 768px) { .split { grid-template-columns: 1fr; } }
+
+  .pane-label { font-weight: 700; font-size: 0.8rem; letter-spacing: .07em; text-transform: uppercase; color: #6b7280; margin-bottom: 0.5rem; }
+
+  .form-pane { margin-right: 1em; display: flex; flex-direction: column; gap: 0; }
+  .form-pane label { font-weight: 600; margin-bottom: 0.3rem; display: block; font-size: 0.9rem; }
+  .form-pane input[type=text] { margin-bottom: 0.75rem; }
+  .form-pane textarea { min-height: 280px; font-family: monospace; font-size: 0.9rem; resize: vertical; }
+  .form-actions { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+  .form-actions .btn-save { flex: 1; }
+  .btn-cancel { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; padding: 0.8rem 1.2rem; border-radius: 0.65rem; cursor: pointer; font-size: 1rem; font-weight: 600; text-decoration: none; text-align: center; }
+  .btn-cancel:hover { background: #e5e7eb; }
+
+  .preview-pane { display: flex; flex-direction: column; max-width: 600px; JS}
+  #preview-box {
+    flex: 1; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.75rem 1rem;
+    min-height: 340px; max-height: 560px; overflow-y: auto;
+    word-break: break-word; font-size: 0.88rem; line-height: 1.55;
+    background: #fafafa; color: #374151; cursor: text; user-select: text;
+    overflow-wrap: anywhere;
+    max-width: 600px;
+  }
+  #preview-box.trim-mode { white-space: pre-wrap; font-family: monospace; }
+  #preview-box .unused  { color: #9ca3af; }
+  #preview-box .selected { background: #d1fae5; color: #065f46; border-radius: 2px; }
+
+  .sel-hint {
+    margin-top: 0.5rem; font-size: 0.82rem; color: #6b7280;
+    display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;
+  }
+  .sel-badge { display: inline-flex; gap: 0.35rem; align-items: center; background: #ede9fe; color: #5b21b6; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+  .sel-badge.none { background: #f3f4f6; color: #6b7280; font-weight: 400; }
+  .btn-clear-sel { background: none; border: 1px solid #d1d5db; color: #374151; padding: 0.2rem 0.6rem; border-radius: 0.4rem; cursor: pointer; font-size: 0.8rem; font-weight: 500; }
+  .btn-clear-sel:hover { background: #f3f4f6; }
+</style>
+
+<a class="ce-back" href="{{ url_for('content_editor.project_detail', slug=project.slug) }}">← {{ project.title }}</a>
+<div class="card">
+  <h1 class="ce-title">Edytuj wątek</h1>
+
+  <form method="post" id="edit-form">
+    <input type="hidden" name="trim_start" id="trim_start" value="{{ piece.trim_start }}">
+    <input type="hidden" name="trim_end"   id="trim_end"   value="{{ piece.trim_end }}">
+
+    <div class="split">
+      <!-- LEFT: form -->
+      <div class="form-pane">
+        <div class="pane-label">Formularz</div>
+
+        <label for="piece-title">Tytuł (opcjonalny)</label>
+        <input type="text" id="piece-title" name="title" value="{{ piece.title or '' }}" placeholder="np. Lekcja 1 – wprowadzenie">
+
+        <label for="raw-content">Treść</label>
+        <div class="ce-mark-toolbar" id="mark-toolbar">
+          <span class="ce-mark-label">Oznacz jako:</span>
+          <button type="button" class="ce-mark-btn" data-fence="python">Python</button>
+          <button type="button" class="ce-mark-btn" data-fence="javascript">JS</button>
+          <button type="button" class="ce-mark-btn" data-fence="html">HTML</button>
+          <button type="button" class="ce-mark-btn" data-fence="sql">SQL</button>
+          <button type="button" class="ce-mark-btn" data-fence="bash">Bash</button>
+          <button type="button" class="ce-mark-btn" data-fence="json">JSON</button>
+          <button type="button" class="ce-mark-btn" data-fence="prompt">Prompt</button>
+          <button type="button" class="ce-mark-btn" data-fence="md">Markdown</button>
+          <button type="button" class="ce-mark-btn" data-fence="data">Dane</button>
+          <button type="button" class="ce-mark-btn" data-fence="tree">Tree</button>
+          <span class="ce-mark-sep"></span>
+          <button type="button" class="ce-mark-btn ce-auto-btn" id="btn-auto-detect">↺ Auto-wykryj</button>
+        </div>
+        <textarea id="raw-content" name="raw_content">{{ piece.raw_content or '' }}</textarea>
+
+        <div class="form-actions">
+          <a href="{{ url_for('content_editor.project_detail', slug=project.slug) }}" class="btn-cancel">Anuluj</a>
+          <button type="submit" class="btn-primary btn-save">Zapisz zmiany</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: preview -->
+      <div class="preview-pane">
+        <div class="pane-label">Podgląd — zaznacz fragment do zachowania</div>
+        <div id="preview-box"></div>
+        <div class="sel-hint">
+          <span>Zaznaczony fragment:</span>
+          <span class="sel-badge" id="sel-info">…</span>
+          <button type="button" class="btn-clear-sel" id="btn-clear">Wyczyść</button>
+          <button type="button" class="btn-del-sel" id="btn-del-sel" style="display:none;">Usuń fragment</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/content_renderer.js') }}"></script>
+<script>
+(function () {
+  ContentRenderer.initMarkToolbar('raw-content', 'mark-toolbar');
+  ContentRenderer.initAutoDetect('raw-content');
+
+  var textarea   = document.getElementById('raw-content');
+  var preview    = document.getElementById('preview-box');
+  var selInfo    = document.getElementById('sel-info');
+  var inputStart = document.getElementById('trim_start');
+  var inputEnd   = document.getElementById('trim_end');
+  var btnClear   = document.getElementById('btn-clear');
+  var btnDelSel  = document.getElementById('btn-del-sel');
+
+  var trimStart = parseInt(inputStart.value, 10);
+  var trimEnd   = parseInt(inputEnd.value, 10);
+  if (isNaN(trimStart)) trimStart = null;
+  if (isNaN(trimEnd))   trimEnd   = null;
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function getCharOffset(root, node, nodeOffset) {
+    var count = 0, found = false;
+    function walk(cur) {
+      if (found) return;
+      if (cur === node) { count += nodeOffset; found = true; return; }
+      if (cur.nodeType === Node.TEXT_NODE) { count += cur.textContent.length; return; }
+      for (var i = 0; i < cur.childNodes.length; i++) { if (found) return; walk(cur.childNodes[i]); }
+    }
+    walk(root);
+    return count;
+  }
+
+  function renderPreview() {
+    var text = textarea.value;
+    if (!text) {
+      preview.classList.remove('trim-mode');
+      preview.innerHTML = '<span style="color:#9ca3af">Brak treści.</span>';
+      return;
+    }
+    if (trimStart === null || trimEnd === null) {
+      preview.classList.remove('trim-mode');
+      preview.innerHTML = ContentRenderer.render(text);
+      return;
+    }
+    preview.classList.add('trim-mode');
+    var s = Math.min(trimStart, text.length);
+    var e = Math.min(trimEnd, text.length);
+    preview.innerHTML =
+      '<span class="unused">'  + escHtml(text.slice(0, s)) + '</span>' +
+      '<span class="selected">' + escHtml(text.slice(s, e)) + '</span>' +
+      '<span class="unused">'  + escHtml(text.slice(e))    + '</span>';
+  }
+
+  function updateSelInfo() {
+    if (trimStart === null || trimEnd === null) {
+      selInfo.textContent    = 'brak zaznaczenia';
+      selInfo.className      = 'sel-badge none';
+      inputStart.value       = '';
+      inputEnd.value         = '';
+      btnDelSel.style.display = 'none';
+    } else {
+      var len = trimEnd - trimStart;
+      selInfo.textContent    = 'znaki ' + trimStart + '–' + trimEnd + ' (' + len + ' znaków)';
+      selInfo.className      = 'sel-badge';
+      inputStart.value       = trimStart;
+      inputEnd.value         = trimEnd;
+      btnDelSel.style.display = '';
+    }
+  }
+
+  textarea.addEventListener('input', function () {
+    trimStart = null;
+    trimEnd   = null;
+    updateSelInfo();
+    renderPreview();
+  });
+
+  preview.addEventListener('mouseup', function () {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+    if (!preview.contains(range.startContainer) || !preview.contains(range.endContainer)) return;
+
+    var rawText  = textarea.value.replace(/\r\n/g, '\n');
+    var selStart = getCharOffset(preview, range.startContainer, range.startOffset);
+    var selEnd   = getCharOffset(preview, range.endContainer,   range.endOffset);
+
+    trimStart = Math.max(0, Math.min(Math.min(selStart, selEnd), rawText.length));
+    trimEnd   = Math.max(trimStart, Math.min(Math.max(selStart, selEnd), rawText.length));
+
+    updateSelInfo();
+    renderPreview();
+    sel.removeAllRanges();
+  });
+
+  btnClear.addEventListener('click', function () {
+    trimStart = null;
+    trimEnd   = null;
+    updateSelInfo();
+    renderPreview();
+  });
+
+  btnDelSel.addEventListener('click', function () {
+    if (trimStart === null || trimEnd === null) return;
+    var raw = textarea.value.replace(/\r\n/g, '\n');
+    var s = Math.max(0, Math.min(trimStart, raw.length));
+    var e = Math.max(s, Math.min(trimEnd, raw.length));
+    textarea.value = raw.slice(0, s) + raw.slice(e);
+    trimStart = null;
+    trimEnd   = null;
+    updateSelInfo();
+    renderPreview();
+    var tb = document.getElementById('mark-toolbar');
+    if (tb) tb.classList.add('ce-toolbar-inactive');
+    textarea.focus();
+  });
+
+  document.getElementById('btn-auto-detect').addEventListener('click', function () {
+    var current  = textarea.value;
+    var detected = ContentRenderer.autoDetect(current);
+    if (detected === current) return;
+    textarea.value = detected;
+    trimStart = null;
+    trimEnd   = null;
+    updateSelInfo();
+    renderPreview();
+    document.getElementById('mark-toolbar').classList.add('ce-toolbar-inactive');
+    textarea.focus();
+  });
+
+  // initial render (existing piece content)
+  renderPreview();
+  updateSelInfo();
+}());
+</script>
+{% endblock %}

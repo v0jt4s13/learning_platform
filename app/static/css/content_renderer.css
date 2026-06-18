@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Content Renderer – block styles
+   Used in: project_detail.html, content_edit.html
+   ========================================================================== */
+
+/* ── regular text paragraphs ─────────────────────────────────────────────── */
+.ce-text { margin: 0 0 0.55rem; line-height: 1.6; }
+.ce-text:last-child { margin-bottom: 0; }
+
+/* ── shared block label ──────────────────────────────────────────────────── */
+.ce-block-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: 0.3rem;
+  font-family: system-ui, sans-serif;
+}
+
+/* ── info boxes ──────────────────────────────────────────────────────────── */
+.ce-info-tip,
+.ce-info-warn {
+  display: block; padding: 0.45rem 0.85rem; border-radius: 0.45rem;
+  margin: 0.3rem 0; font-family: inherit; line-height: 1.5;
+  word-break: break-word;
+}
+.ce-info-tip  { background: #fefce8; border-left: 3px solid #eab308; color: #713f12; }
+.ce-info-warn { background: #fff7ed; border-left: 3px solid #f97316; color: #7c2d12; }
+
+/* ── code block ──────────────────────────────────────────────────────────── */
+.ce-code-block {
+  background: #1e293b; color: #e2e8f0;
+  border-radius: 0.5rem; padding: 0.6rem 1rem;
+  margin: 0.4rem 0; overflow-x: auto;
+}
+.ce-lang-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: #64748b;
+  font-family: system-ui, sans-serif; margin-bottom: 0.3rem;
+}
+.ce-code-block pre {
+  margin: 0; padding: 0; font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.84rem; white-space: pre; overflow-x: auto; color: #e2e8f0;
+}
+
+/* ── prompt block ────────────────────────────────────────────────────────── */
+.ce-prompt-block {
+  background: #faf5ff; border: 1px solid #d8b4fe;
+  border-radius: 0.5rem; padding: 0.6rem 1rem; margin: 0.4rem 0;
+}
+.ce-prompt-block .ce-block-label { color: #7c3aed; }
+.ce-prompt-block pre {
+  margin: 0; font-family: monospace; font-size: 0.84rem;
+  white-space: pre-wrap; word-break: break-word; color: #4c1d95;
+}
+
+/* ── markdown block ──────────────────────────────────────────────────────── */
+.ce-md-block {
+  background: #f0f9ff; border: 1px solid #bae6fd;
+  border-radius: 0.5rem; padding: 0.6rem 1rem; margin: 0.4rem 0;
+}
+.ce-md-block .ce-block-label { color: #0369a1; }
+.ce-md-content {
+  font-family: system-ui, sans-serif; font-size: 0.88rem;
+  color: #0c4a6e; white-space: normal; line-height: 1.6;
+}
+.ce-md-content h2 { margin: 0.5rem 0 0.2rem; font-size: 1rem; }
+.ce-md-content h3 { margin: 0.5rem 0 0.2rem; font-size: 0.95rem; }
+.ce-md-content h4 { margin: 0.5rem 0 0.2rem; font-size: 0.9rem; }
+.ce-md-content ul { margin: 0.2rem 0; padding-left: 1.25rem; }
+.ce-md-content li { margin-bottom: 0.1rem; }
+
+/* ── data block ──────────────────────────────────────────────────────────── */
+.ce-data-block {
+  background: #f8fafc; border: 1px solid #cbd5e1;
+  border-radius: 0.5rem; padding: 0.6rem 1rem; margin: 0.4rem 0;
+}
+.ce-data-block .ce-block-label { color: #475569; }
+.ce-data-block pre {
+  margin: 0; font-family: monospace; font-size: 0.83rem;
+  white-space: pre-wrap; word-break: break-word; color: #334155;
+}
+
+/* ── Zasoby ──────────────────────────────────────────────────────────────── */
+.ce-zasoby {
+  background: #f0fdf4; border: 1px solid #bbf7d0;
+  border-radius: 0.5rem; padding: 0.6rem 1rem; margin: 0.4rem 0;
+}
+.ce-zasoby .ce-block-label { color: #15803d; }
+.ce-zasoby ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.2rem; }
+.ce-zasoby li { font-size: 0.88rem; color: #166534; font-family: system-ui, sans-serif; }
+.ce-zasoby li::before { content: '🔗\00a0'; }
+
+/* ── Zadanie / Zadanie (bonus) ───────────────────────────────────────────── */
+.ce-zadanie {
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  border-radius: 0.5rem; padding: 0.6rem 1rem; margin: 0.4rem 0;
+}
+.ce-zadanie .ce-block-label { color: #1d4ed8; }
+.ce-zadanie-body {
+  font-size: 0.88rem; color: #1e40af; white-space: pre-wrap;
+  word-break: break-word; font-family: system-ui, sans-serif; line-height: 1.55;
+}
+.ce-zadanie-bonus { background: #faf5ff; border-color: #e9d5ff; }
+.ce-zadanie-bonus .ce-block-label { color: #7c3aed; }
+.ce-zadanie-bonus .ce-zadanie-body { color: #4c1d95; }
+
+/* ── Completed badge ─────────────────────────────────────────────────────── */
+.ce-completed {
+  display: inline-block; background: #dcfce7; color: #15803d;
+  font-weight: 700; padding: 0.2rem 0.8rem; border-radius: 999px;
+  font-size: 0.85rem; font-family: system-ui, sans-serif;
+  margin: 0.25rem 0;
+}
+
+/* ── mark toolbar ────────────────────────────────────────────────────────── */
+.ce-mark-toolbar {
+  display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center;
+  padding: 0.35rem 0.6rem;
+  background: #f8fafc; border: 1px solid #e2e8f0; border-bottom: none;
+  border-radius: 0.5rem 0.5rem 0 0;
+  transition: opacity 0.15s;
+}
+.ce-toolbar-inactive { opacity: 0.4; pointer-events: none; }
+.ce-mark-toolbar + textarea { border-top-left-radius: 0; border-top-right-radius: 0; margin-bottom: 0.75rem; }
+.ce-mark-label {
+  font-size: 0.72rem; color: #6b7280; font-weight: 600;
+  margin-right: 0.1rem; white-space: nowrap; font-family: system-ui, sans-serif;
+}
+.ce-mark-btn {
+  background: #fff; border: 1px solid #d1d5db; color: #374151;
+  padding: 0.12rem 0.45rem; border-radius: 0.3rem;
+  cursor: pointer; font-size: 0.74rem; font-weight: 500; font-family: monospace;
+}
+.ce-mark-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+.ce-mark-sep { width: 1px; height: 1.1em; background: #d1d5db; margin: 0 0.2rem; align-self: center; flex-shrink: 0; }
+.ce-auto-btn { background: #f0fdf4; border-color: #86efac; color: #15803d; font-family: system-ui, sans-serif; }
+.ce-auto-btn:hover { background: #dcfce7; border-color: #4ade80; }
+
+/* ── file tree block ─────────────────────────────────────────────────────── */
+.ce-tree-block {
+  background: #f8fafc; border: 1px solid #e2e8f0;
+  border-radius: 0.5rem; padding: 0.6rem 1rem; margin: 0.4rem 0;
+}
+.ce-tree-block .ce-block-label { color: #475569; }
+.ce-tree-block pre {
+  margin: 0; font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 0.84rem; white-space: pre; overflow-x: auto; color: #334155;
+}
+
+/* ── delete-selection button ─────────────────────────────────────────────── */
+.btn-del-sel {
+  background: none; border: 1px solid #fca5a5; color: #dc2626;
+  padding: 0.2rem 0.6rem; border-radius: 0.4rem;
+  cursor: pointer; font-size: 0.8rem; font-weight: 500;
+}
+.btn-del-sel:hover { background: #fee2e2; }

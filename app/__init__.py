@@ -89,10 +89,12 @@ def create_app() -> Flask:
     from .auth.routes import auth_bp
     from .admin.routes import admin_bp
     from .sentences.routes import sentences_bp
+    from .content_editor import content_editor_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(sentences_bp)
+    app.register_blueprint(content_editor_bp)
 
     with app.app_context():
         db.create_all()

@@ -13,10 +13,10 @@ Osobna aplikacja Flask służąca do nauki języków przez tłumaczenie przykła
 
 Aplikacja wczytuje zmienne najpierw z `/home/vs/projects/ai/data_settings/.env`, następnie z lokalnego `./.env`. Kluczowe parametry:
 
-- `DB_URL` – np. `sqlite:///./learning_platform.db` lub `postgresql+psycopg://user:pass@host/db`.
-- `FLASK_SECRET_KEY` – sekret sesji Flask-Login.
-- `S3_BUCKET`, `S3_REGION`, `S3_BASE_URL`, `S3_LEARNING_PREFIX` – konfiguracja Amazon S3 dla nagrań (prefix domyślny `sentence-trainer`).
-- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` – standardowe klucze AWS odczytywane przez boto3.
+- `DB_URL` - np. `sqlite:///./learning_platform.db` lub `postgresql+psycopg://user:pass@host/db`.
+- `FLASK_SECRET_KEY` - sekret sesji Flask-Login.
+- `S3_BUCKET`, `S3_REGION`, `S3_BASE_URL`, `S3_LEARNING_PREFIX` - konfiguracja Amazon S3 dla nagrań (prefix domyślny `sentence-trainer`).
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` - standardowe klucze AWS odczytywane przez boto3.
 
 Jeśli `S3_BUCKET` nie jest ustawiony, pliki audio trafiają do `app/static/audio/` (wraz z serwowaniem z `/static/audio/...`).
 
@@ -32,7 +32,7 @@ flask run --debug
 python run.py
 ```
 
-Przy pierwszym starcie tabele (`lp_students`, `lp_sentences`) zostaną utworzone automatycznie. Jeśli potrzebujesz migracji, zintegruj projekt z Alembikiem (`alembic init migrations`, `alembic revision --autogenerate`, `alembic upgrade head`) – modele korzystają z czystego SQLAlchemy, więc konfiguracja przebiega analogicznie jak w projekcie Maildesk.
+Przy pierwszym starcie tabele (`lp_students`, `lp_sentences`) zostaną utworzone automatycznie. Jeśli potrzebujesz migracji, zintegruj projekt z Alembikiem (`alembic init migrations`, `alembic revision --autogenerate`, `alembic upgrade head`) - modele korzystają z czystego SQLAlchemy, więc konfiguracja przebiega analogicznie jak w projekcie Maildesk.
 
 ## Funkcjonalności
 

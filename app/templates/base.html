@@ -11,7 +11,7 @@
       header nav { display: flex; gap: 1rem; flex-wrap: wrap; }
       header a { color: #d1d5db; text-decoration: none; }
       header a:hover { color: #fff; }
-      main { max-width: 960px; margin: 1.5rem auto; padding: 0 1.5rem 2rem; }
+      main { max-width: calc(100% - 20px); margin: 1.5rem auto; padding: 0 1.5rem 2rem; }
       .card { background: #fff; border-radius: 1rem; box-shadow: 0 12px 30px rgba(15,23,42,0.08); padding: 1.75rem; }
       .messages { margin-bottom: 1rem; }
       .alert { padding: 0.75rem 1rem; border-radius: 0.6rem; margin-bottom: 0.5rem; font-size: 0.95rem; }
@@ -35,6 +35,7 @@
     <header>
       <div><strong>SentenceTrainer</strong></div>
       <nav>
+        <a href="{{ url_for('content_editor.projects_list') }}">Edytor treści</a>
         {% if current_user.is_authenticated %}
           <a href="{{ url_for('sentences.list_sentences') }}">Moje zdania</a>
           <a href="{{ url_for('sentences.shared_sentences') }}">Zdania wspólne</a>
