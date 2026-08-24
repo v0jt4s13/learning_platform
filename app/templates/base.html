@@ -4,36 +4,213 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ title or 'SentenceTrainer' }}</title>
+    <script>
+      (function () {
+        try {
+          document.documentElement.dataset.theme = localStorage.getItem('learning-center-theme') || 'dark';
+        } catch (error) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      }());
+    </script>
     <style>
-      :root { font-family: 'Inter', 'Segoe UI', sans-serif; background: #f4f6fb; color: #111827; }
-      body { margin: 0; min-height: 100vh; background: #f4f6fb; }
-      header { background: #1f2937; color: #fff; padding: 1rem 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      :root {
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        --bg: #020617;
+        --bg-accent: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), transparent 28%), linear-gradient(180deg, #0f172a 0%, #020617 100%);
+        --surface: rgba(15, 23, 42, 0.9);
+        --surface-alt: rgba(15, 23, 42, 0.72);
+        --surface-soft: rgba(30, 41, 59, 0.72);
+        --text: #e2e8f0;
+        --text-strong: #f8fafc;
+        --muted: #94a3b8;
+        --border: rgba(148, 163, 184, 0.22);
+        --border-strong: rgba(148, 163, 184, 0.34);
+        --shadow: 0 22px 60px rgba(2, 6, 23, 0.38);
+        --link: #93c5fd;
+        --link-hover: #dbeafe;
+        --input-bg: rgba(15, 23, 42, 0.88);
+        --input-text: #e2e8f0;
+        --header-bg: rgba(2, 6, 23, 0.86);
+        --button-text: #ffffff;
+        --toggle-bg: rgba(15, 23, 42, 0.76);
+        --toggle-border: rgba(148, 163, 184, 0.28);
+      }
+
+      html[data-theme="light"] {
+        color-scheme: light;
+        --bg: #eef2ff;
+        --bg-accent: radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 30%), linear-gradient(180deg, #f8fbff 0%, #edf2ff 100%);
+        --surface: rgba(255, 255, 255, 0.96);
+        --surface-alt: rgba(255, 255, 255, 0.88);
+        --surface-soft: rgba(241, 245, 249, 0.92);
+        --text: #0f172a;
+        --text-strong: #020617;
+        --muted: #475569;
+        --border: rgba(148, 163, 184, 0.28);
+        --border-strong: rgba(100, 116, 139, 0.34);
+        --shadow: 0 18px 44px rgba(148, 163, 184, 0.18);
+        --link: #1d4ed8;
+        --link-hover: #1e3a8a;
+        --input-bg: #ffffff;
+        --input-text: #0f172a;
+        --header-bg: rgba(255, 255, 255, 0.82);
+        --button-text: #ffffff;
+        --toggle-bg: rgba(255, 255, 255, 0.9);
+        --toggle-border: rgba(148, 163, 184, 0.4);
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg-accent);
+        color: var(--text);
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+      a { color: var(--link); }
+      a:hover { color: var(--link-hover); }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        backdrop-filter: blur(14px);
+        background: var(--header-bg);
+        color: var(--text);
+        padding: 1rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+      }
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+      }
+      .brand strong {
+        color: var(--text-strong);
+        font-size: 1rem;
+        letter-spacing: 0.01em;
+      }
+      .brand span {
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
       header nav { display: flex; gap: 1rem; flex-wrap: wrap; }
-      header a { color: #d1d5db; text-decoration: none; }
-      header a:hover { color: #fff; }
-      main { max-width: calc(100% - 20px); margin: 1.5rem auto; padding: 0 1.5rem 2rem; }
-      .card { background: #fff; border-radius: 1rem; box-shadow: 0 12px 30px rgba(15,23,42,0.08); padding: 1.75rem; }
+      header nav a { color: var(--text); text-decoration: none; }
+      header nav a:hover { color: var(--text-strong); }
+      main {
+        max-width: min(1180px, calc(100% - 20px));
+        margin: 1.5rem auto;
+        padding: 0 1.5rem 2rem;
+      }
+      .card {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        box-shadow: var(--shadow);
+        padding: 1.75rem;
+      }
       .messages { margin-bottom: 1rem; }
-      .alert { padding: 0.75rem 1rem; border-radius: 0.6rem; margin-bottom: 0.5rem; font-size: 0.95rem; }
-      .alert.success { background: rgba(34,197,94,0.15); color: #166534; }
-      .alert.error { background: rgba(239,68,68,0.15); color: #991b1b; }
+      .alert {
+        padding: 0.75rem 1rem;
+        border-radius: 0.6rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+        border: 1px solid transparent;
+      }
+      .alert.success { background: rgba(34, 197, 94, 0.14); border-color: rgba(74, 222, 128, 0.22); color: #bbf7d0; }
+      .alert.error { background: rgba(239, 68, 68, 0.14); border-color: rgba(248, 113, 113, 0.22); color: #fecaca; }
+      html[data-theme="light"] .alert.success { color: #166534; }
+      html[data-theme="light"] .alert.error { color: #991b1b; }
       label { font-weight: 600; display: block; margin-bottom: 0.35rem; }
-      input, textarea, select { width: 100%; padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #d1d5db; font-size: 1rem; margin-bottom: 1rem; }
-      button { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border: none; padding: 0.8rem 1.2rem; border-radius: 0.65rem; cursor: pointer; font-size: 1rem; font-weight: 600; }
+      input, textarea, select {
+        width: 100%;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-strong);
+        background: var(--input-bg);
+        color: var(--input-text);
+        font-size: 1rem;
+        margin-bottom: 1rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+      input::placeholder, textarea::placeholder { color: var(--muted); }
+      input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #60a5fa;
+        box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+      }
+      button {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: var(--button-text);
+        border: none;
+        padding: 0.8rem 1.2rem;
+        border-radius: 0.65rem;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
+      }
       button:hover { opacity: 0.95; }
+      .theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 10rem;
+        padding: 0.6rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid var(--toggle-border);
+        background: var(--toggle-bg);
+        color: var(--text);
+        box-shadow: none;
+      }
+      .theme-toggle:hover { background: var(--surface-soft); opacity: 1; }
       table { width: 100%; border-collapse: collapse; }
-      th, td { padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
-      th { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: #6b7280; }
+      th, td { padding: 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+      th { text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--muted); }
       .audio-links { display: flex; gap: 0.45rem; flex-wrap: wrap; }
-      .audio-links a { background: #eef2ff; padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.85rem; color: #4338ca; text-decoration: none; }
-      .audio-links a:hover { background: #e0e7ff; }
-      .muted { color: #6b7280; font-size: 0.9rem; }
+      .audio-links a {
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        color: var(--link);
+        text-decoration: none;
+      }
+      .audio-links a:hover { background: var(--surface-alt); }
+      .muted { color: var(--muted); font-size: 0.9rem; }
       .filters { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1.25rem; }
+      @media (max-width: 768px) {
+        header { padding: 0.9rem 1rem; }
+        .header-top { align-items: flex-start; flex-direction: column; }
+        .theme-toggle { width: 100%; }
+        main { padding: 0 1rem 1.5rem; }
+        .card { padding: 1.2rem; }
+      }
     </style>
   </head>
   <body>
     <header>
-      <div><strong>SentenceTrainer</strong></div>
+      <div class="header-top">
+        <div class="brand">
+          <strong>SentenceTrainer</strong>
+          <span>Learning platform</span>
+        </div>
+        <button type="button" class="theme-toggle" id="theme-toggle">Motyw: ciemny</button>
+      </div>
       <nav>
         <a href="{{ url_for('content_editor.projects_list') }}">Edytor treści</a>
         {% if current_user.is_authenticated %}
@@ -63,5 +240,43 @@
       </div>
       {% block content %}{% endblock %}
     </main>
+    <script>
+      (function () {
+        var storageKey = 'learning-center-theme';
+        var root = document.documentElement;
+        var toggle = document.getElementById('theme-toggle');
+
+        function setTheme(theme) {
+          root.dataset.theme = theme;
+          if (!toggle) return;
+
+          var isDark = theme === 'dark';
+          toggle.textContent = isDark ? 'Motyw: ciemny' : 'Motyw: jasny';
+          toggle.setAttribute('aria-label', isDark ? 'Przełącz na jasny motyw' : 'Przełącz na ciemny motyw');
+          toggle.setAttribute('aria-pressed', String(isDark));
+        }
+
+        function readTheme() {
+          try {
+            return localStorage.getItem(storageKey) || root.dataset.theme || 'dark';
+          } catch (error) {
+            return root.dataset.theme || 'dark';
+          }
+        }
+
+        setTheme(readTheme());
+
+        if (!toggle) return;
+        toggle.addEventListener('click', function () {
+          var nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          setTheme(nextTheme);
+          try {
+            localStorage.setItem(storageKey, nextTheme);
+          } catch (error) {
+            // Ignore storage failures and keep the in-memory theme state.
+          }
+        });
+      }());
+    </script>
   </body>
 </html>

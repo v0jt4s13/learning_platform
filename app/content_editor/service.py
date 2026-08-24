@@ -77,6 +77,21 @@ class ContentProjectService:
         projects.sort(key=lambda p: p.get("created_at") or "", reverse=True)
         return projects
 
+    def list_full_projects(self) -> list[dict]:
+        root = self._root()
+        projects = []
+        for folder in sorted(root.iterdir()):
+            if not folder.is_dir():
+                continue
+            project = self._load(folder.name)
+            if project is None:
+                continue
+            # Normalize missing content so feed views can render defensively.
+            project.setdefault("content_pieces", [])
+            projects.append(project)
+        projects.sort(key=lambda p: p.get("created_at") or "", reverse=True)
+        return projects
+
     def create_project(self, title: str) -> dict:
         slug = slugify(title)
         # make slug unique if collision

@@ -156,7 +156,7 @@ def diagnostics():
             storage_details = StorageDiagnostics(
                 backend=_backend_name(storage_backend),
                 base_dir=str(storage_backend.base_dir),
-                note="Lokalny zapis audio — pliki nie trafiają do S3.",
+                note="Lokalny zapis audio - pliki nie trafiają do S3.",
             )
         else:  # pragma: no cover - defensive
             storage_details = StorageDiagnostics(

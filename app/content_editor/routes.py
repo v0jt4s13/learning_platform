@@ -37,6 +37,28 @@ def projects_list():
     return render_template("content_editor/projects_list.html", projects=projects)
 
 
+@content_editor_bp.route("/mobile/", methods=["GET"])
+def projects_mobile():
+    # Feed view loads full project payloads because it renders trimmed content.
+    projects = _svc.list_full_projects()
+    return render_template("content_editor/projects_mobile.html", projects=projects, title="Projekty treści - projects_mobile")
+
+
+@content_editor_bp.route("/<slug>/mobile/", methods=["GET"])
+def project_mobile(slug: str):
+    project = _svc.get_project(slug)
+    if project is None:
+        flash("Projekt nie istnieje.", "error")
+        return redirect(url_for("content_editor.projects_list"))
+    # Single-project feed reuses the mobile template with a one-item collection.
+    project.setdefault("content_pieces", [])
+    return render_template(
+        "content_editor/projects_mobile.html",
+        projects=[project],
+        title=project.get("title") or "Projekt treści",
+    )
+
+
 @content_editor_bp.route("/<slug>/", methods=["GET"])
 def project_detail(slug: str):
     project = _svc.get_project(slug)

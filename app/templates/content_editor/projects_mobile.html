@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/content_renderer.css') }}">
+<style>
+  :root {
+    background: #020617;
+    color: #e5eefb;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 28%),
+      linear-gradient(180deg, #0f172a 0%, #020617 100%);
+  }
+
+  main {
+    max-width: 100%;
+    background: transparent;
+  }
+
+  .mobile-feed {
+    max-width: 760px;
+    margin: 0 auto;
+    color: #e5eefb;
+  }
+
+  .feed-shell {
+    background:
+      radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 34%),
+      linear-gradient(180deg, #0f172a 0%, #020617 100%);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 1.5rem;
+    padding: 1rem;
+    box-shadow: 0 24px 80px rgba(2, 6, 23, 0.45);
+  }
+
+  .feed-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+
+  .feed-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: fit-content;
+    color: #93c5fd;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .feed-back:hover { color: #dbeafe; }
+
+  .feed-title {
+    margin: 0;
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .feed-lead {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-card {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(71, 85, 105, 0.55);
+    border-radius: 1.1rem;
+    padding: 1rem;
+  }
+
+  .project-top {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .project-title {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: #f8fafc;
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+
+  .project-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.18);
+    color: #bfdbfe;
+    border: 1px solid rgba(96, 165, 250, 0.25);
+  }
+
+  .pieces-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .piece-selector-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .piece-selector-label {
+    color: #94a3b8;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .piece-selector {
+    width: 100%;
+    margin: 0;
+    padding: 0.8rem 0.95rem;
+    background: rgba(2, 6, 23, 0.95);
+    color: #e2e8f0;
+    border: 1px solid rgba(71, 85, 105, 0.92);
+    border-radius: 0.85rem;
+    appearance: none;
+  }
+
+  .piece-card {
+    background: rgba(2, 6, 23, 0.84);
+    border: 1px solid rgba(51, 65, 85, 0.92);
+    border-radius: 0.95rem;
+    padding: 0.85rem;
+  }
+
+  .piece-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.7rem;
+  }
+
+  .piece-card-select {
+    width: auto;
+    margin: 0;
+    padding: 0.45rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    background: rgba(30, 41, 59, 0.92);
+    color: #dbeafe;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .piece-card-select:hover {
+    background: rgba(30, 64, 175, 0.28);
+  }
+
+  .piece-title {
+    margin: 0 0 0.55rem;
+    color: #cbd5e1;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .piece-content {
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+  }
+
+  .empty-content {
+    color: #64748b;
+    font-style: italic;
+  }
+
+  .piece-view-empty {
+    color: #94a3b8;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .piece-panels {
+    display: none;
+  }
+
+  .empty-projects {
+    padding: 1.25rem;
+    border-radius: 1rem;
+    border: 1px dashed rgba(100, 116, 139, 0.55);
+    color: #94a3b8;
+    text-align: center;
+    background: rgba(15, 23, 42, 0.6);
+  }
+
+  .mobile-feed .ce-text { color: #e2e8f0; }
+  .mobile-feed .ce-block-label,
+  .mobile-feed .ce-lang-label { color: #93c5fd; }
+  .mobile-feed .ce-info-tip { background: rgba(120, 53, 15, 0.38); border-left-color: #facc15; color: #fde68a; }
+  .mobile-feed .ce-info-warn { background: rgba(127, 29, 29, 0.38); border-left-color: #fb7185; color: #fecdd3; }
+  .mobile-feed .ce-code-block { background: #020617; border: 1px solid #1e293b; }
+  .mobile-feed .ce-prompt-block { background: rgba(76, 29, 149, 0.22); border-color: rgba(192, 132, 252, 0.45); }
+  .mobile-feed .ce-prompt-block pre { color: #ede9fe; }
+  .mobile-feed .ce-md-block { background: rgba(8, 47, 73, 0.4); border-color: rgba(56, 189, 248, 0.35); }
+  .mobile-feed .ce-md-content { color: #dbeafe; }
+  .mobile-feed .ce-data-block,
+  .mobile-feed .ce-tree-block { background: rgba(15, 23, 42, 0.96); border-color: rgba(71, 85, 105, 0.8); }
+  .mobile-feed .ce-data-block pre,
+  .mobile-feed .ce-tree-block pre { color: #dbeafe; }
+  .mobile-feed .ce-zasoby { background: rgba(20, 83, 45, 0.28); border-color: rgba(74, 222, 128, 0.26); }
+  .mobile-feed .ce-zasoby li { color: #dcfce7; }
+  .mobile-feed .ce-zadanie { background: rgba(30, 64, 175, 0.22); border-color: rgba(96, 165, 250, 0.25); }
+  .mobile-feed .ce-zadanie-body { color: #dbeafe; }
+  .mobile-feed .ce-zadanie-bonus { background: rgba(88, 28, 135, 0.24); border-color: rgba(216, 180, 254, 0.22); }
+  .mobile-feed .ce-zadanie-bonus .ce-zadanie-body { color: #f3e8ff; }
+  .mobile-feed .ce-completed { background: rgba(22, 163, 74, 0.18); color: #bbf7d0; }
+
+  @media (max-width: 640px) {
+    .feed-shell {
+      border-radius: 0;
+      padding: 0.9rem 0.8rem 1.2rem;
+      margin-left: -1.5rem;
+      margin-right: -1.5rem;
+    }
+
+    .project-card,
+    .piece-card {
+      padding: 0.85rem 0.8rem;
+    }
+
+    .piece-content {
+      font-size: 0.92rem;
+    }
+  }
+</style>
+
+<div class="mobile-feed">
+  <div class="feed-shell">
+    <div class="feed-header">
+      <a class="feed-back" href="{{ url_for('content_editor.projects_list') }}">← Edytor treści</a>
+      <div>
+        <h1 class="feed-title">Projekty treści - projects_mobile.html</h1>
+        <p class="feed-lead">Mobilny widok w dark theme z listą projektów oraz zapisanymi fragmentami `trimmed_content`.</p>
+      </div>
+    </div>
+
+    {% if projects %}
+      <div class="projects-list">
+        {% for project in projects %}
+          <article class="project-card">
+            <div class="project-top">
+              <h2 class="project-title">{{ project.title }}</h2>
+              <div class="project-meta">
+                <span class="project-badge">{{ project.content_pieces | length }} fragmentów</span>
+                {% if project.created_at %}
+                  <span>Utworzono: {{ project.created_at[:10] }}</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="pieces-list">
+              {% if project.content_pieces %}
+                <div class="piece-selector-wrap">
+                  <label class="piece-selector-label" for="piece-select-{{ loop.index }}">Wybierz fragment</label>
+                  <select class="piece-selector" id="piece-select-{{ loop.index }}" data-piece-select>
+                    <option value="">Wybierz tytuł fragmentu…</option>
+                    {% for piece in project.content_pieces %}
+                      <option value="{{ loop.index0 }}">{{ piece.title or ('Fragment ' ~ loop.index) }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <section class="piece-card">
+                  <div class="piece-view-empty" data-piece-empty>Wybierz fragment z menu, aby wyświetlić `trimmed_content`.</div>
+                  <div data-piece-view></div>
+                </section>
+
+                <div class="piece-panels">
+                  {% for piece in project.content_pieces %}
+                    <section
+                      class="piece-card"
+                      data-piece-panel="{{ loop.index0 }}"
+                      data-piece-label="{{ piece.title or ('Fragment ' ~ loop.index) }}"
+                    >
+                      <div class="piece-card-actions">
+                        <button type="button" class="piece-card-select" data-select-piece-btn>Zaznacz cały tekst</button>
+                      </div>
+                      <div data-piece-select-body>
+                        <h3 class="piece-title">{{ piece.title or ('Fragment ' ~ loop.index) }}</h3>
+                        {% if piece.trimmed_content %}
+                          <div class="piece-content" data-piece-raw="{{ piece.trimmed_content | e }}"></div>
+                        {% else %}
+                          <div class="piece-content empty-content">Brak zapisanej treści.</div>
+                        {% endif %}
+                      </div>
+                    </section>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <section class="piece-card">
+                  <div class="piece-content empty-content">Projekt nie ma jeszcze zapisanych fragmentów.</div>
+                </section>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-projects">Brak projektów do wyświetlenia.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/content_renderer.js') }}"></script>
+<script>
+(function () {
+  function selectPieceText(scope) {
+    if (!scope) return;
+
+    var target = scope.querySelector('[data-piece-select-body]');
+    if (!target) return;
+
+    // Range-based selection works for rich HTML rendered inside the card.
+    var selection = window.getSelection();
+    if (!selection) return;
+
+    var range = document.createRange();
+    range.selectNodeContents(target);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  function bindSelectButton(scope) {
+    var button = scope.querySelector('[data-select-piece-btn]');
+    if (!button || button.dataset.boundSelect === '1') return;
+
+    button.dataset.boundSelect = '1';
+    button.addEventListener('click', function () {
+      selectPieceText(scope);
+    });
+  }
+
+  // Render only the selected piece so mobile cards stay compact.
+  document.querySelectorAll('.project-card').forEach(function (card) {
+    var select = card.querySelector('[data-piece-select]');
+    var view = card.querySelector('[data-piece-view]');
+    var empty = card.querySelector('[data-piece-empty]');
+
+    if (!select || !view || !empty) return;
+
+    select.addEventListener('change', function () {
+      var value = select.value;
+      var panel = value === '' ? null : card.querySelector('[data-piece-panel="' + value + '"]');
+      if (!panel) {
+        view.innerHTML = '';
+        empty.style.display = '';
+        return;
+      }
+
+      var clone = panel.cloneNode(true);
+      clone.style.display = 'block';
+
+      clone.querySelectorAll('[data-piece-raw]').forEach(function (element) {
+        element.innerHTML = ContentRenderer.render(element.dataset.pieceRaw);
+      });
+
+      view.innerHTML = '';
+      view.appendChild(clone);
+      bindSelectButton(clone);
+      empty.style.display = 'none';
+    });
+  });
+}());
+</script>
+{% endblock %}

@@ -72,7 +72,7 @@
     <ul>
       <li><strong>Skonfigurowany provider:</strong> {{ translation.configured_provider }}</li>
       <li><strong>Aktywny backend:</strong> {{ translation.backend }}</li>
-      <li><strong>AWS credentials:</strong> {{ "tak" if translation.aws_credentials_present else "brak" }} (region: {{ translation.aws_region or "—" }})</li>
+      <li><strong>AWS credentials:</strong> {{ "tak" if translation.aws_credentials_present else "brak" }} (region: {{ translation.aws_region or "-" }})</li>
       {% if translation.missing_env %}
         <li><strong>Brakujące zmienne:</strong>
           {% for name in translation.missing_env %}
@@ -87,8 +87,8 @@
     <ul>
       <li><strong>Skonfigurowany provider:</strong> {{ tts.configured_provider }}</li>
       <li><strong>Aktywny backend:</strong> {{ tts.backend }}</li>
-      <li><strong>Azure Speech key:</strong> {{ "tak" if tts.azure_key_present else "brak" }} (region: {{ tts.azure_region or "—" }})</li>
-      <li><strong>Google credentials:</strong> {{ "tak" if tts.google_credentials_present else "brak" }} (project: {{ tts.google_project or "—" }})</li>
+      <li><strong>Azure Speech key:</strong> {{ "tak" if tts.azure_key_present else "brak" }} (region: {{ tts.azure_region or "-" }})</li>
+      <li><strong>Google credentials:</strong> {{ "tak" if tts.google_credentials_present else "brak" }} (project: {{ tts.google_project or "-" }})</li>
       <li><strong>Wybrani lektorzy:</strong>
         {% for lang in ['pl','en','de'] %}
           {{ lang|upper }}: {{ selected_tts_voice.get(lang) or "domyślny" }}{% if not loop.last %}; {% endif %}

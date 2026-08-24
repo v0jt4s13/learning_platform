@@ -37,6 +37,8 @@ Przy pierwszym starcie tabele (`lp_students`, `lp_sentences`) zostaną utworzone
 ## Funkcjonalności
 
 - Rejestracja i logowanie uczniów (`/auth/register`, `/auth/login`).
+- Globalny layout ma przełącznik motywu z zapamiętywaniem wyboru (`dark` / `light`) w `localStorage`.
+- Edytor treści projektów (`/editor`) z mobilnym widokiem dark theme dla całej listy (`/editor/mobile/`) oraz pojedynczego projektu (`/editor/<slug>/mobile/`), z menu wyboru `content_pieces[].title`, renderowaniem odpowiadającego `content_pieces[].trimmed_content` i akcją zaznaczenia całego tekstu w aktywnej sekcji.
 - Lista własnych zdań (`/sentences`) z filtrem po języku źródłowym oraz wyszukiwaniem w treści.
 - Formularz dodawania nowego zdania (`/sentences/new`) z natychmiastowym podglądem tłumaczenia i odnośnikami do audio.
 - Usuwanie wpisów wraz z plikami audio (przycisk „Usuń” w tabeli i endpoint `DELETE /api/sentences/<id>`).
